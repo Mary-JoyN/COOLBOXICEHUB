@@ -458,11 +458,13 @@
         <p><strong>3. Proof of payment &amp; order start</strong> — please send your proof of payment to WhatsApp (<strong>+264 85 248 5426</strong>) with your reference so your order can be started.</p>
       </div>
       <p id="order-saved-total"></p>
+      <p id="order-customer-notify-status" class="small" style="font-weight:600;color:var(--cb-navy)"></p>
       <label for="order-message">Your enquiry message</label>
       <textarea id="order-message" readonly style="height:260px"></textarea>
       <div class="actions">
         <a class="btn outline" id="order-mail">Open email draft</a>
         <a class="btn" id="order-wa" target="_blank" rel="noopener">Continue on WhatsApp ↗</a>
+        <a class="btn outline" id="order-customer-wa" target="_blank" rel="noopener" hidden>Send Confirmation to Customer Number ↗</a>
         <button class="btn outline" type="button" id="order-copy">Copy enquiry</button>
       </div>
       <p id="order-send-status" class="small" role="status">Review and send the draft yourself. No message has been sent automatically.</p>

@@ -614,13 +614,17 @@
 
       // WhatsApp Customer Link
       if (cust.phone) {
-        const cleanPhone = cust.phone.replace(/\D/g, '');
+        let cleanPhone = cust.phone.replace(/\D/g, '');
+        if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.slice(2);
+        if (cleanPhone.startsWith('0') && cleanPhone.length === 10) cleanPhone = '264' + cleanPhone.slice(1);
+        const totalTxt = o.totalCents !== null && o.totalCents !== undefined ? `N$${(o.totalCents / 100).toFixed(2)}` : 'to be confirmed';
+        const confirmText = `Hello ${cust.name || 'valued customer'}, your CoolerBox Ice Hub order ${o.reference} (${o.status || 'new'}) is confirmed. Scheduled: ${det.date || ''} ${det.time || ''} (${det.fulfilment || 'collection'}). Total: ${totalTxt}. Please send proof of payment on WhatsApp +264 85 248 5426 if not yet sent.`;
         const waBtn = document.createElement('a');
         waBtn.className = 'btn-admin-pill ghost';
         waBtn.style.color = '#059669';
         waBtn.style.fontSize = '12px';
         waBtn.target = '_blank';
-        waBtn.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hello ${cust.name || 'valued customer'}, regarding your CoolerBox order enquiry ${o.reference}:`)}`;
+        waBtn.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(confirmText)}`;
         waBtn.innerHTML = '💬 WhatsApp Customer';
         actions.appendChild(waBtn);
       }
@@ -639,16 +643,20 @@
         statusSelect.appendChild(opt);
       });
       statusSelect.onchange = async () => {
-        await fetch(`/api/orders/${o.reference}`, {
+        const patchRes = await fetch(`/api/orders/${o.reference}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: statusSelect.value, note: `Status updated to ${statusSelect.value}.` }),
-        });
+        }).then(r => r.json()).catch(() => ({}));
         const ordRes = await fetch('/api/orders').then(r => r.json());
         orders = ordRes.orders || [];
         renderOrders();
         renderStats();
-        showToast(`Order status updated to ${statusSelect.value}`);
+        if (patchRes?.customerNotification?.sent) {
+          showToast(`Order ${statusSelect.value} & customer notified (+${patchRes.customerNotification.phone})`);
+        } else {
+          showToast(`Order status updated to ${statusSelect.value}`);
+        }
       };
 
       actions.append(btnPrice, btnAvail, btnProd, statusSelect);

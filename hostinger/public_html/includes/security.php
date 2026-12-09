@@ -342,3 +342,93 @@ function cbx_send_order_email(
     return cbx_dispatch_notification_email($safeSubject, $body, $email);
 }
 
+function cbx_normalize_phone_digits(string $phone): string
+{
+    $digits = preg_replace('/[^\d]/', '', trim($phone)) ?? '';
+    if (str_starts_with($digits, '00')) {
+        $digits = substr($digits, 2);
+    }
+    if (str_starts_with($digits, '0') && strlen($digits) === 10) {
+        $digits = '264' . substr($digits, 1);
+    }
+    return $digits;
+}
+
+function cbx_notify_customer_phone(string $phone, string $message): array
+{
+    $digits = cbx_normalize_phone_digits($phone);
+    $waUrl = $digits !== '' ? 'https://wa.me/' . $digits . '?text=' . rawurlencode($message) : '';
+    $result = [
+        'sent' => false,
+        'channel' => 'none',
+        'phone' => $digits,
+        'waUrl' => $waUrl,
+        'message' => $message,
+    ];
+    if ($digits === '' || !function_exists('curl_init')) {
+        return $result;
+    }
+
+    $cfg = cbx_config();
+    $waToken = trim((string)($cfg['whatsapp_access_token'] ?? getenv('WHATSAPP_ACCESS_TOKEN') ?: ''));
+    $waPhoneId = trim((string)($cfg['whatsapp_phone_number_id'] ?? getenv('WHATSAPP_PHONE_NUMBER_ID') ?: ''));
+    if ($waToken !== '' && $waPhoneId !== '') {
+        $ch = curl_init("https://graph.facebook.com/v20.0/{$waPhoneId}/messages");
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_HTTPHEADER => [
+                "Authorization: Bearer {$waToken}",
+                'Content-Type: application/json',
+            ],
+            CURLOPT_POSTFIELDS => json_encode([
+                'messaging_product' => 'whatsapp',
+                'to' => $digits,
+                'type' => 'text',
+                'text' => ['body' => $message],
+            ]),
+        ]);
+        curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($code >= 200 && $code < 300) {
+            $result['sent'] = true;
+            $result['channel'] = 'whatsapp_cloud';
+            return $result;
+        }
+    }
+
+    $twSid = trim((string)($cfg['twilio_account_sid'] ?? getenv('TWILIO_ACCOUNT_SID') ?: ''));
+    $twToken = trim((string)($cfg['twilio_auth_token'] ?? getenv('TWILIO_AUTH_TOKEN') ?: ''));
+    $twWaFrom = trim((string)($cfg['twilio_whatsapp_from'] ?? getenv('TWILIO_WHATSAPP_FROM') ?: ''));
+    $twSmsFrom = trim((string)($cfg['twilio_sms_from'] ?? getenv('TWILIO_SMS_FROM') ?: ''));
+    if ($twSid !== '' && $twToken !== '' && ($twWaFrom !== '' || $twSmsFrom !== '')) {
+        $isWa = $twWaFrom !== '';
+        $fromVal = $isWa ? ('whatsapp:' . ltrim(str_replace('whatsapp:', '', $twWaFrom))) : $twSmsFrom;
+        $toVal = $isWa ? "whatsapp:+{$digits}" : "+{$digits}";
+        $ch = curl_init("https://api.twilio.com/2010-04-01/Accounts/{$twSid}/Messages.json");
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_USERPWD => "{$twSid}:{$twToken}",
+            CURLOPT_POSTFIELDS => http_build_query([
+                'From' => $fromVal,
+                'To' => $toVal,
+                'Body' => $message,
+            ]),
+        ]);
+        curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($code >= 200 && $code < 300) {
+            $result['sent'] = true;
+            $result['channel'] = $isWa ? 'twilio_whatsapp' : 'twilio_sms';
+            return $result;
+        }
+    }
+
+    return $result;
+}
+

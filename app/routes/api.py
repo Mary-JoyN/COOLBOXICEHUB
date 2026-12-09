@@ -1,7 +1,10 @@
+import base64
 import json
 import os
 import random
 import re
+import urllib.parse
+import urllib.request
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -146,6 +149,88 @@ def get_order_endpoint(reference: str) -> dict[str, Any]:
     return res["orders"][0]
 
 
+def _normalize_phone_digits(phone: str) -> str:
+    digits = re.sub(r"[^\d]", "", (phone or "").strip())
+    if digits.startswith("00"):
+        digits = digits[2:]
+    if digits.startswith("0") and len(digits) == 10:
+        digits = "264" + digits[1:]
+    return digits
+
+
+def _notify_customer_phone(phone: str, message: str) -> dict[str, Any]:
+    digits = _normalize_phone_digits(phone)
+    wa_url = f"https://wa.me/{digits}?text={urllib.parse.quote(message)}" if digits else ""
+    result: dict[str, Any] = {
+        "sent": False,
+        "channel": "none",
+        "phone": digits,
+        "waUrl": wa_url,
+        "message": message,
+    }
+    if not digits:
+        return result
+
+    wa_token = os.environ.get("WHATSAPP_ACCESS_TOKEN", "").strip()
+    wa_phone_id = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "").strip()
+    if wa_token and wa_phone_id:
+        try:
+            url = f"https://graph.facebook.com/v20.0/{wa_phone_id}/messages"
+            payload = json.dumps({
+                "messaging_product": "whatsapp",
+                "to": digits,
+                "type": "text",
+                "text": {"body": message},
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {wa_token}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if 200 <= resp.status < 300:
+                    result["sent"] = True
+                    result["channel"] = "whatsapp_cloud"
+                    return result
+        except Exception:
+            pass
+
+    tw_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+    tw_token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+    tw_wa_from = os.environ.get("TWILIO_WHATSAPP_FROM", "").strip()
+    tw_sms_from = os.environ.get("TWILIO_SMS_FROM", "").strip()
+    if tw_sid and tw_token and (tw_wa_from or tw_sms_from):
+        is_wa = bool(tw_wa_from)
+        from_val = f"whatsapp:{tw_wa_from.lstrip('whatsapp:')}" if is_wa else tw_sms_from
+        to_val = f"whatsapp:+{digits}" if is_wa else f"+{digits}"
+        try:
+            url = f"https://api.twilio.com/2010-04-01/Accounts/{tw_sid}/Messages.json"
+            body = urllib.parse.urlencode({"From": from_val, "To": to_val, "Body": message}).encode("utf-8")
+            auth = base64.b64encode(f"{tw_sid}:{tw_token}".encode()).decode("ascii")
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={
+                    "Authorization": f"Basic {auth}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if 200 <= resp.status < 300:
+                    result["sent"] = True
+                    result["channel"] = "twilio_whatsapp" if is_wa else "twilio_sms"
+                    return result
+        except Exception:
+            pass
+
+    return result
+
+
 @router.patch("/orders/{reference}")
 def update_order_endpoint(reference: str, req: MilestoneUpdateRequest) -> dict[str, Any]:
     ok = update_order_milestone(
@@ -156,7 +241,32 @@ def update_order_endpoint(reference: str, req: MilestoneUpdateRequest) -> dict[s
     )
     if not ok:
         raise HTTPException(status_code=404, detail="Order reference not found")
-    return {"status": "updated", "reference": reference}
+
+    customer_notification: dict[str, Any] | None = None
+    if req.status and req.status.lower() == "confirmed":
+        orders_res = get_orders_by_reference_or_customer(reference=reference)
+        order_list = orders_res.get("orders") or []
+        if order_list:
+            ord_obj = order_list[0]
+            cust = ord_obj.get("customer") or {}
+            cust_phone = str(cust.get("phone") or "")
+            cust_name = str(cust.get("name") or "valued customer")
+            details = ord_obj.get("details") or {}
+            total_cents = ord_obj.get("totalCents")
+            total_txt = f"N${total_cents / 100:.2f}" if isinstance(total_cents, (int, float)) else "to be confirmed"
+            confirm_msg = (
+                f"Hello {cust_name}, your CoolerBox Ice Hub order {reference} is CONFIRMED! "
+                f"Scheduled: {details.get('date', '')} {details.get('time', '')} ({details.get('fulfilment', 'collection')}). "
+                f"Total: {total_txt}. Please send proof of payment to WhatsApp +264 85 248 5426 if not yet sent."
+            )
+            customer_notification = _notify_customer_phone(cust_phone, confirm_msg)
+            if customer_notification.get("sent"):
+                update_order_milestone(
+                    reference=reference,
+                    admin_note=f"Customer notified on {customer_notification['channel']} (+{customer_notification['phone']}).",
+                )
+
+    return {"status": "updated", "reference": reference, "customerNotification": customer_notification}
 
 
 @router.post("/orders")
@@ -261,6 +371,19 @@ def place_order_endpoint(req: OrderCreateRequest) -> dict[str, Any]:
         items=calculated_items,
         created_at=now_iso,
     )
+    total_txt = f"N${final_total_cents / 100:.2f}" if final_total_cents is not None else "to be confirmed"
+    cust_msg = (
+        f"Hello {req.customer.name}, your CoolerBox Ice Hub order {reference} has been received! "
+        f"Total: {total_txt} ({req.fulfilment} on {req.date} {req.time or ''}). "
+        f"Please send your proof of payment to WhatsApp +264 85 248 5426 with reference {reference} so your order can be started."
+    )
+    customer_notification = _notify_customer_phone(req.customer.phone, cust_msg)
+    if customer_notification.get("sent"):
+        update_order_milestone(
+            reference=reference,
+            admin_note=f"Customer notified on {customer_notification['channel']} (+{customer_notification['phone']}).",
+        )
+    saved["customerNotification"] = customer_notification
     return saved
 
 

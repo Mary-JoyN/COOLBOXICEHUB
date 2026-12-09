@@ -571,12 +571,27 @@ function cbx_handle_api(string $path, string $method): never
             $details
         );
 
+        $totalTxt = $totalCents > 0 ? 'N$' . number_format($totalCents / 100, 2) : 'to be confirmed';
+        $fulfilTxt = (string)($details['fulfilment'] ?? 'collection');
+        $dateTxt = trim((string)($details['date'] ?? '') . ' ' . (string)($details['time'] ?? ''));
+        $custMsg = "Hello {$name}, your CoolerBox Ice Hub order {$ref} has been received! Total: {$totalTxt} ({$fulfilTxt} {$dateTxt}). Please send your proof of payment to WhatsApp +264 85 248 5426 with reference {$ref} so your order can be started.";
+        $customerNotification = cbx_notify_customer_phone($phone, $custMsg);
+        if (!empty($customerNotification['sent'])) {
+            $pdo->prepare('INSERT INTO updates (order_reference, message, created_at) VALUES (:ref, :msg, :ts)')
+                ->execute([
+                    ':ref' => $ref,
+                    ':msg' => "Customer notified on {$customerNotification['channel']} (+{$customerNotification['phone']}).",
+                    ':ts' => $now,
+                ]);
+        }
+
         cbx_json_response([
             'ok' => true,
             'reference' => $ref,
             'status' => 'Received',
             'totalCents' => $totalCents,
             'emailSent' => $emailSent,
+            'customerNotification' => $customerNotification,
             'createdAt' => $now,
         ], 201);
     }
@@ -619,7 +634,34 @@ function cbx_handle_api(string $path, string $method): never
         $pdo->prepare('INSERT INTO updates (order_reference, message, created_at) VALUES (:ref, :msg, :ts)')
             ->execute([':ref' => $row['reference'], ':msg' => $message, ':ts' => $now]);
 
-        cbx_json_response(['ok' => true, 'reference' => $row['reference'], 'status' => $newStatus]);
+        $customerNotification = null;
+        if (strtolower($newStatus) === 'confirmed') {
+            $custData = json_decode((string)($row['customer_json'] ?? '{}'), true) ?: [];
+            $detData = json_decode((string)($row['details_json'] ?? '{}'), true) ?: [];
+            $custPhone = (string)($custData['phone'] ?? '');
+            $custName = (string)($custData['name'] ?? 'valued customer');
+            $totalVal = (int)($row['total_cents'] ?? 0);
+            $totalTxt = $totalVal > 0 ? 'N$' . number_format($totalVal / 100, 2) : 'to be confirmed';
+            $confirmMsg = "Hello {$custName}, your CoolerBox Ice Hub order {$row['reference']} is CONFIRMED! Scheduled: "
+                . trim((string)($detData['date'] ?? '') . ' ' . (string)($detData['time'] ?? ''))
+                . " (" . (string)($detData['fulfilment'] ?? 'collection') . "). Total: {$totalTxt}. Please send proof of payment to WhatsApp +264 85 248 5426 if not yet sent.";
+            $customerNotification = cbx_notify_customer_phone($custPhone, $confirmMsg);
+            if (!empty($customerNotification['sent'])) {
+                $pdo->prepare('INSERT INTO updates (order_reference, message, created_at) VALUES (:ref, :msg, :ts)')
+                    ->execute([
+                        ':ref' => $row['reference'],
+                        ':msg' => "Customer notified on {$customerNotification['channel']} (+{$customerNotification['phone']}).",
+                        ':ts' => $now,
+                    ]);
+            }
+        }
+
+        cbx_json_response([
+            'ok' => true,
+            'reference' => $row['reference'],
+            'status' => $newStatus,
+            'customerNotification' => $customerNotification,
+        ]);
     }
 
     // 9. Contact & Supplier Applications
