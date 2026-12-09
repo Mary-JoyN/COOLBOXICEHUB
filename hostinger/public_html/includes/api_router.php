@@ -663,7 +663,7 @@ function cbx_handle_api(string $path, string $method): never
             $notes !== '' ? $notes : 'None',
         ]);
 
-        $recipient = 'sebiue@colerboxicehub.com';
+        $recipient = 'sebiue@coolerboxicehub.com';
         $subject = "Business Partner Application — {$outletName}";
         $emailSent = cbx_dispatch_notification_email("[CoolerBox Supplier {$ref}] {$subject}", $formattedMsg, $email, $recipient);
 

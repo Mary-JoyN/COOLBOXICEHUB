@@ -573,7 +573,7 @@ def submit_supplier_application(payload: dict[str, Any]) -> dict[str, Any]:
         f"Notes:\n{notes or 'None'}"
     )
 
-    recipient = "sebiue@colerboxicehub.com"
+    recipient = "sebiue@coolerboxicehub.com"
     try:
         req_obj = ContactMessageRequest(
             name=f"{contact_name} ({outlet_name})",
