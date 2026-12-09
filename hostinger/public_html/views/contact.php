@@ -9,7 +9,7 @@
   <meta name="description"
     content="Contact The CoolerBox Ice Hub. Message info@coolerboxicehub.com directly for pure ice, bottled water supply, event packages, and commercial deliveries in Ongwediva.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
 </head>
 
 <body>

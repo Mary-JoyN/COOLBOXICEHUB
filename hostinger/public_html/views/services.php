@@ -21,7 +21,7 @@ try {
   <meta name="description"
     content="Ice and water supply for businesses, celebrations, retail partnerships, and events from The CoolerBox Ice Hub in Ongwediva, Namibia.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
 </head>
 
 <body>

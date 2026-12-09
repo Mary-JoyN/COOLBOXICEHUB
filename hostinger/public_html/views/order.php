@@ -8,7 +8,7 @@
   <meta name="description" content="Calculate and place your order enquiry for pure ice cubes, gourmet ice, block ice, cups, and purified bottled water at Makalani Mall, Ongwediva.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
   <link rel="stylesheet" href="/commerce.css?v=20261103c">
-  <link rel="stylesheet" href="/ice-company.css?v=20261103c">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
   <style>
     /* Order Product Thumbnail & Group Layout Constraints */
     .product-row {

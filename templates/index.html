@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://maps.google.com">
   <link rel="preconnect" href="https://maps.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://maps.google.com">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
 </head>
 
 <body>

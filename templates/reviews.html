@@ -8,7 +8,7 @@
   <meta name="description" content="Read customer experiences and rate your visit to The CoolerBox Ice Hub at Makalani Mall, Ongwediva. Pure ice cubes, bottled water, and event supply.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
   <link rel="stylesheet" href="/commerce.css?v=20261103d">
-  <link rel="stylesheet" href="/ice-company.css?v=20261103d">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
   <style>
     .reviews-page-grid {
       display: grid;

@@ -9,7 +9,7 @@
   <meta name="description"
     content="Apply to become a CoolerBox partner or business partner for retail ice and bottled water supply in Northern Namibia.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
 </head>
 
 <body>

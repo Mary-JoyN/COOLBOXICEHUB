@@ -9,7 +9,7 @@
   <meta name="description"
     content="Frequently asked questions about CoolerBox Ice Hub products, purified bottled water, event supply, pricing and collection at Makalani Mall, Ongwediva.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
   <style>
     .faq-search-box {
       background: #ffffff;

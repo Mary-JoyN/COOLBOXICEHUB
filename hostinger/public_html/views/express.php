@@ -9,7 +9,7 @@
   <meta name="description"
     content="CoolerBox Express: get 5–20 kg of sealed ice cubes or gourmet ice delivered up to 10 km from your nearest CoolerBox shop in Ongwediva and Oshakati.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
   <style>
     .express-shell {
       max-width: 920px;

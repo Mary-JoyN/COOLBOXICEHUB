@@ -9,7 +9,7 @@
   <meta name="description"
     content="Browse purified ice cubes, gourmet ice, block ice, still drinking water (500ml, 1.5L, 5L) and water refills at The CoolerBox Ice Hub in Makalani Mall, Ongwediva.">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
 </head>
 
 <body>

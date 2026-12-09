@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/premium.css">
   <link rel="stylesheet" href="/commerce.css">
   <link rel="stylesheet" href="/community.css">
-  <link rel="stylesheet" href="/ice-company.css">
+  <link rel="stylesheet" href="/ice-company.css?v=20261209">
   <link rel="icon" type="image/jpeg" href="/assets/logo-symbol-blue.jpeg">
 </head>
 <body class="premium-page">
