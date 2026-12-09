@@ -264,7 +264,7 @@ def seed_database() -> None:
             "refundTerms": "Payments are non-refundable.",
             "bookingTerms": "Place orders strictly 48–72 hours before scheduled collection or delivery. Thursday delivery (08:00–10:00 or 16:00–17:00, Windhoek time) is for bulk contract clients only; all other orders pick up at the agreed time once confirmed.",
             "paymentTerms": "Approved contract customers pay on delivery under their agreed terms. New and ordinary customers pay before delivery. Payment and order confirmation are arranged with the team on WhatsApp.",
-            "cancellationTerms": "Cancel at least six hours before scheduled collection or delivery via WhatsApp, quoting your reference. Payments are non-refundable.",
+            "cancellationTerms": "Cancel at least 24 hours before scheduled collection or delivery via WhatsApp, quoting your reference. Payments are non-refundable.",
             "labelTerms": "Personalised-label minimum: 50 bottles. Printing: N$4 extra per bottle. Turnaround: 48–72 hours after final artwork approval and order confirmation.",
             "weeklyHours": {
                 "0": {"start": "10:00", "end": "18:00"},

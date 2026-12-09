@@ -408,7 +408,7 @@
               <p>Book strictly 48–72 hours before collection or delivery. Orders outside this window are rejected. No VAT is added to displayed prices.</p>
               <p>Approved contract customers pay on delivery under their agreed terms. New and ordinary customers pay before delivery.</p>
               <p>Free delivery within 25 km requires at least three different catalogue products, each meeting its minimum order. Thursday only: 08:00–10:00 or 16:00–17:00. The team verifies the address and distance. Regular and gourmet of one bag size count as one product.</p>
-              <p>Cancel at least six hours before scheduled collection or delivery via WhatsApp, quoting your reference. Payments are non-refundable.</p>
+              <p>Cancel at least 24 hours before scheduled collection or delivery via WhatsApp, quoting your reference. Payments are non-refundable.</p>
               <p>Personalised labels: minimum 50 bottles, N$4 printing per bottle. Allow 48–72 hours after final artwork approval and order confirmation. Both bottled-water sizes are sold in packs of 10, minimum five packs per size.</p>
             </div>
 
