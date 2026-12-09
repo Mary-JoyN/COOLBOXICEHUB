@@ -172,11 +172,19 @@
       box-shadow: none;
     }
 
+    .express-card textarea[hidden] {
+      display: none;
+    }
+
     .express-feedback {
       margin: 10px 0 0;
       color: #b42318;
       font-weight: 600;
       font-size: 0.92rem;
+    }
+
+    .express-feedback.is-ok {
+      color: var(--cb-navy, #0b2b5b);
     }
 
     .express-feedback a {
@@ -283,6 +291,8 @@
 
         <label class="check"><input name="priority" type="checkbox"> <span>Priority delivery <span class="price" id="prioPrice"></span></span></label>
         <label>How will you pay?<select name="payment" id="payment" required></select></label>
+        <label>Any other details (optional)<textarea name="notes" rows="3" maxlength="300" placeholder="e.g. gate code, landmark, preferred delivery time, or special instructions"></textarea></label>
+        <small class="express-coverage">Help us deliver smoothly — add any gate code, landmark, preferred delivery time, or special instructions.</small>
 
         <div id="summary" class="express-summary" aria-live="polite"></div>
 
@@ -433,23 +443,25 @@
      return {...r,valid};
     }
     form.noValidate=true;
-    form.addEventListener('input',()=>{feedback.textContent='';show();});form.addEventListener('change',()=>{feedback.textContent='';show();});
+    form.addEventListener('input',()=>{feedback.textContent='';feedback.classList.remove('is-ok');show();});form.addEventListener('change',()=>{feedback.textContent='';feedback.classList.remove('is-ok');show();});
     form.addEventListener('submit',async e=>{
      e.preventDefault();const r=show();
      if(!r.valid){
+      feedback.classList.remove('is-ok');
       const msg=r.kg<5?'Select at least 5 kg of ice (e.g. one 5 kg bag or three 2 kg bags) to continue.':r.kg>20?'Express covers 5–20 kg. Reduce your bags to 20 kg or less, or use Order / Quote for larger orders.':!r.inArea?`Express covers up to ${r.shop.maxKm} km from ${r.shop.label}.`:'Please enter whole numbers for bag quantities.';
       feedback.textContent=msg;
       return;
      }
-     const area=form.elements.area.value.trim(),location=form.elements.location.value.trim(),payment=paySel.value;
-     if(!area){feedback.textContent='Enter the area or place name.';form.elements.area.focus();return;}
-     if(!location){feedback.textContent='Enter your delivery address or map pin.';form.elements.location.focus();return;}
-     if(!payment){feedback.textContent='Choose how you will pay.';paySel.focus();return;}
+     const area=form.elements.area.value.trim(),location=form.elements.location.value.trim(),payment=paySel.value,notes=form.elements.notes.value.trim();
+     if(!area){feedback.classList.remove('is-ok');feedback.textContent='Enter the area or place name.';form.elements.area.focus();return;}
+     if(!location){feedback.classList.remove('is-ok');feedback.textContent='Enter your delivery address or map pin.';form.elements.location.focus();return;}
+     if(!payment){feedback.classList.remove('is-ok');feedback.textContent='Choose how you will pay.';paySel.focus();return;}
      const items=[];for(const type of ['cubes','gourmet'])for(const s of sizes){const n=r.q[type+s];if(n)items.push(`${type==='cubes'?'Ice cubes':'Gourmet ice'} ${s} kg × ${n}`);}
-     const lines=[settings.launched?'CoolerBox Express order enquiry':'CoolerBox Express – pre-launch interest',`Deliver from: ${r.shop.label}`,...items,`Total weight: ${r.kg} kg`,`Area or place: ${area}`,`Address or pin: ${location}`,...(r.km?[`Distance: ${r.km} km`]:[]),...(r.prio?['Priority delivery: yes']:[]),`Payment: ${payment}`,...(r.subtotal===null?[]:[`Ice subtotal: ${money(r.subtotal)}`]),...(r.fare===null?[]:[`Estimated delivery: ${money(r.fare)}`]),settings.launched?'Please confirm availability, total price and delivery time.':'Please let me know when Express delivery starts.'];
+     const lines=[settings.launched?'CoolerBox Express order enquiry':'CoolerBox Express – pre-launch interest',`Deliver from: ${r.shop.label}`,...items,`Total weight: ${r.kg} kg`,`Area or place: ${area}`,`Address or pin: ${location}`,...(r.km?[`Distance: ${r.km} km`]:[]),...(r.prio?['Priority delivery: yes']:[]),`Payment: ${payment}`,...(notes?[`Notes: ${notes}`]:[]),...(r.subtotal===null?[]:[`Ice subtotal: ${money(r.subtotal)}`]),...(r.fare===null?[]:[`Estimated delivery: ${money(r.fare)}`]),settings.launched?'Please confirm availability, total price and delivery time.':'Please let me know when Express delivery starts.'];
      const message=lines.join('\n');
      if(direct){
       const waUrl='https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(message);
+      feedback.classList.add('is-ok');
       feedback.replaceChildren(document.createTextNode('Opening WhatsApp… '),el('a',{href:waUrl,target:'_blank',rel:'noopener'},'Open WhatsApp chat ↗'));
       window.open(waUrl,'_blank','noopener');
       return;
