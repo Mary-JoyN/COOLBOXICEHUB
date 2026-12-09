@@ -455,7 +455,7 @@
       <div class="confirmation-steps">
         <p><strong>1. Quotation</strong> — the team confirms product, label and delivery costs.</p>
         <p><strong>2. Availability &amp; artwork</strong> — supply arrangements and any design proof are agreed.</p>
-        <p><strong>3. Production</strong> — starts only after the required confirmations.</p>
+        <p><strong>3. Proof of payment &amp; order start</strong> — please send your proof of payment to WhatsApp (<strong>+264 85 248 5426</strong>) with your reference so your order can be started.</p>
       </div>
       <p id="order-saved-total"></p>
       <label for="order-message">Your enquiry message</label>
@@ -466,7 +466,7 @@
         <button class="btn outline" type="button" id="order-copy">Copy enquiry</button>
       </div>
       <p id="order-send-status" class="small" role="status">Review and send the draft yourself. No message has been sent automatically.</p>
-      <p class="small">Formal quotations and artwork proofs are handled on WhatsApp. Open the WhatsApp draft above to continue the discussion.</p>
+      <p class="small">Formal quotations, artwork proofs, and <strong>proof of payment</strong> are handled on WhatsApp (<strong>+264 85 248 5426</strong>). Open the WhatsApp draft above to send your enquiry and proof of payment so we can start your order.</p>
       <a href="/dashboard" class="owner-link">Owner: open order dashboard ↗</a>
     </section>
   </main>

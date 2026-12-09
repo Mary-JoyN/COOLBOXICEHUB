@@ -296,6 +296,8 @@
 
         <div id="summary" class="express-summary" aria-live="polite"></div>
 
+        <p class="express-coverage" style="margin:0 0 14px;color:#0b2b5b;font-weight:600">📲 Send your proof of payment to WhatsApp (+264 85 248 5426) so your Express order can be started.</p>
+
         <button id="send" class="express-submit" type="submit">Copy order enquiry</button>
         <p id="feedback" class="express-feedback" role="status"></p>
         <textarea id="fallback" rows="9" style="width:100%;margin-top:10px" readonly hidden aria-label="Order enquiry to copy"></textarea>
@@ -306,7 +308,7 @@
         <ul>
           <li>Choose your shop, ice and delivery place.</li>
           <li>The team confirms stock, total price and delivery time on WhatsApp.</li>
-          <li>Pay by EFT, eWallet, BlueWallet, EasyWallet, Pay to Cell, card on delivery or cash on delivery. Payment details are sent with your confirmation.</li>
+          <li>Pay by EFT, eWallet, BlueWallet, EasyWallet, Pay to Cell, card on delivery or cash on delivery. Payment details are sent with your confirmation — please send your proof of payment to WhatsApp (+264 85 248 5426) so your order can be started.</li>
           <li>You receive an order reference and updates until your ice arrives, sealed and cold.</li>
         </ul>
         <p>For orders over 20 kg, events or regular supply, request collection or scheduled delivery through the <a href="/">main CoolerBox website</a>.</p>
@@ -457,7 +459,7 @@
      if(!location){feedback.classList.remove('is-ok');feedback.textContent='Enter your delivery address or map pin.';form.elements.location.focus();return;}
      if(!payment){feedback.classList.remove('is-ok');feedback.textContent='Choose how you will pay.';paySel.focus();return;}
      const items=[];for(const type of ['cubes','gourmet'])for(const s of sizes){const n=r.q[type+s];if(n)items.push(`${type==='cubes'?'Ice cubes':'Gourmet ice'} ${s} kg × ${n}`);}
-     const lines=[settings.launched?'CoolerBox Express order enquiry':'CoolerBox Express – pre-launch interest',`Deliver from: ${r.shop.label}`,...items,`Total weight: ${r.kg} kg`,`Area or place: ${area}`,`Address or pin: ${location}`,...(r.km?[`Distance: ${r.km} km`]:[]),...(r.prio?['Priority delivery: yes']:[]),`Payment: ${payment}`,...(notes?[`Notes: ${notes}`]:[]),...(r.subtotal===null?[]:[`Ice subtotal: ${money(r.subtotal)}`]),...(r.fare===null?[]:[`Estimated delivery: ${money(r.fare)}`]),settings.launched?'Please confirm availability, total price and delivery time.':'Please let me know when Express delivery starts.'];
+     const lines=[settings.launched?'CoolerBox Express order enquiry':'CoolerBox Express – pre-launch interest',`Deliver from: ${r.shop.label}`,...items,`Total weight: ${r.kg} kg`,`Area or place: ${area}`,`Address or pin: ${location}`,...(r.km?[`Distance: ${r.km} km`]:[]),...(r.prio?['Priority delivery: yes']:[]),`Payment: ${payment}`,...(notes?[`Notes: ${notes}`]:[]),...(r.subtotal===null?[]:[`Ice subtotal: ${money(r.subtotal)}`]),...(r.fare===null?[]:[`Estimated delivery: ${money(r.fare)}`]),settings.launched?'Please confirm availability, total price and delivery time. I will send proof of payment on WhatsApp (+264 85 248 5426) so my order can be started.':'Please let me know when Express delivery starts.'];
      const message=lines.join('\n');
      if(direct){
       const waUrl='https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(message);
