@@ -35,6 +35,7 @@ return [
         'from_email' => getenv('MAIL_FROM_EMAIL') ?: 'info@coolerboxicehub.com',
         'from_name' => getenv('MAIL_FROM_NAME') ?: 'The CoolerBox Ice Hub',
         'to_email' => getenv('CONTACT_TO_EMAIL') ?: 'info@coolerboxicehub.com',
+        'supplier_to_email' => getenv('SUPPLIER_TO_EMAIL') ?: 'sebiue@coolerboxicehub.com',
         'smtp_host' => getenv('SMTP_HOST') ?: 'smtp.hostinger.com',
         'smtp_port' => (int)(getenv('SMTP_PORT') ?: 465),
         'smtp_user' => getenv('SMTP_USER') ?: 'info@coolerboxicehub.com',
