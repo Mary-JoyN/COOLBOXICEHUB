@@ -313,8 +313,6 @@
             <input id="order-phone" type="tel" maxlength="40" minlength="7" required autocomplete="tel">
             <label for="order-email">Email address</label>
             <input id="order-email" type="email" maxlength="200" required autocomplete="email">
-            <label for="order-business">Business / organisation (optional)</label>
-            <input id="order-business" maxlength="200" autocomplete="organization">
 
             <div id="supplier-fields" hidden>
               <h3>Your local supplier application</h3>
@@ -332,36 +330,6 @@
                 <input id="supplier-acknowledged" type="checkbox"> I understand the 50-unit minimum for each selected ice product, per delivery. This is an application; supplier approval and supply terms require confirmation.
               </label>
             </div>
-
-            <div class="field-pair">
-              <div>
-                <label for="order-category">Customer category</label>
-                <select id="order-category">
-                  <option>Home / individual bulk order</option>
-                  <option>Events &amp; celebrations</option>
-                  <option>Shops &amp; retailers</option>
-                  <option>Local supplier application</option>
-                  <option>Gyms &amp; workplaces</option>
-                  <option>Restaurants &amp; hospitality</option>
-                  <option>Service stations</option>
-                  <option>Funeral undertakers</option>
-                  <option>Schools &amp; institutions</option>
-                  <option>Vendors &amp; distributors</option>
-                  <option>Other business / organisation</option>
-                </select>
-              </div>
-              <div>
-                <label for="order-frequency">Supply frequency</label>
-                <select id="order-frequency">
-                  <option>Once-off order</option>
-                  <option>Daily supply</option>
-                  <option>Weekly supply</option>
-                  <option>Monthly supply</option>
-                  <option>To be discussed</option>
-                </select>
-              </div>
-            </div>
-            <p class="small">For regular supply, quantities and estimates are per delivery. The team will agree a schedule with you.</p>
           </section>
 
           <section class="info-panel">
@@ -549,10 +517,10 @@
   <script src="/commerce-ui.js?v=20261123"></script>
   <script src="/calculator.js?v=20261123"></script>
   <script src="/gathering.js?v=20261123"></script>
-  <script src="/order-flow.js?v=20261123"></script>
-  <script src="/event-order.js?v=20261123"></script>
-  <script src="/supplier.js?v=20261123"></script>
-  <script src="/order.js?v=20261123"></script>
+  <script src="/order-flow.js?v=20261209"></script>
+  <script src="/event-order.js?v=20261209"></script>
+  <script src="/supplier.js?v=20261209"></script>
+  <script src="/order.js?v=20261209"></script>
   <script src="/qa.js?v=20261123"></script>
   <script src="/contacts.js?v=20261123"></script>
   <script src="/catalogue-link.js?v=20261123"></script>
