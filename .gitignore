@@ -8,3 +8,6 @@ uploads/upload_*
 node_modules/
 dist/
 .env
+public_html/config/config.php
+hostinger/public_html/config/config.php
+hostinger/coolerbox-hostinger-php/public_html/config/config.php
