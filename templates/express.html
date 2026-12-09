@@ -166,17 +166,22 @@
       transform: translateY(-1px);
     }
 
-    .express-submit:disabled {
-      opacity: 0.55;
-      cursor: default;
+    .express-submit:disabled,
+    .express-submit.is-muted {
+      opacity: 0.72;
       box-shadow: none;
     }
 
     .express-feedback {
       margin: 10px 0 0;
-      color: var(--cb-navy, #0b2b5b);
+      color: #b42318;
       font-weight: 600;
       font-size: 0.92rem;
+    }
+
+    .express-feedback a {
+      color: var(--cb-cyan, #00a3e0);
+      font-weight: 700;
     }
 
     .express-how ul {
@@ -422,20 +427,33 @@
      const valid=allInts&&r.kg>=5&&r.kg<=20&&r.inArea;
      const note=r.kg<5?'Add enough ice to reach 5 kg.':r.kg>20?'For more than 20 kg, choose scheduled delivery or collection.':!r.inArea?'Outside the Express area. Choose scheduled delivery or collection.':'The team confirms your order and route.';
      summary.replaceChildren(...[`${r.kg} kg selected. ${note}`,'Ice subtotal: '+(r.subtotal===null?'To be confirmed':money(r.subtotal)),'Delivery estimate: '+(r.fare===null?'To be confirmed':money(r.fare)+(r.km?` (${r.km} km${r.prio?', priority':''})`:'')),'Total estimate: '+(r.fare===null||r.subtotal===null?'To be confirmed':money(r.fare+r.subtotal))].map(s=>el('div',{},s)));
-     send.disabled=!valid;
+     send.disabled=false;
+     send.classList.toggle('is-muted',!valid);
      send.textContent=direct?(settings.launched?'Continue on WhatsApp':'Register interest on WhatsApp'):'Copy order enquiry';
      return {...r,valid};
     }
-    form.addEventListener('input',show);form.addEventListener('change',show);
+    form.noValidate=true;
+    form.addEventListener('input',()=>{feedback.textContent='';show();});form.addEventListener('change',()=>{feedback.textContent='';show();});
     form.addEventListener('submit',async e=>{
-     e.preventDefault();const r=show();if(!r.valid)return;
+     e.preventDefault();const r=show();
+     if(!r.valid){
+      const msg=r.kg<5?'Select at least 5 kg of ice (e.g. one 5 kg bag or three 2 kg bags) to continue.':r.kg>20?'Express covers 5–20 kg. Reduce your bags to 20 kg or less, or use Order / Quote for larger orders.':!r.inArea?`Express covers up to ${r.shop.maxKm} km from ${r.shop.label}.`:'Please enter whole numbers for bag quantities.';
+      feedback.textContent=msg;
+      return;
+     }
      const area=form.elements.area.value.trim(),location=form.elements.location.value.trim(),payment=paySel.value;
-     if(!area||!location){feedback.textContent='Enter the area or place name and your delivery address or map pin.';return;}
-     if(!payment){feedback.textContent='Choose how you will pay.';return;}
+     if(!area){feedback.textContent='Enter the area or place name.';form.elements.area.focus();return;}
+     if(!location){feedback.textContent='Enter your delivery address or map pin.';form.elements.location.focus();return;}
+     if(!payment){feedback.textContent='Choose how you will pay.';paySel.focus();return;}
      const items=[];for(const type of ['cubes','gourmet'])for(const s of sizes){const n=r.q[type+s];if(n)items.push(`${type==='cubes'?'Ice cubes':'Gourmet ice'} ${s} kg × ${n}`);}
      const lines=[settings.launched?'CoolerBox Express order enquiry':'CoolerBox Express – pre-launch interest',`Deliver from: ${r.shop.label}`,...items,`Total weight: ${r.kg} kg`,`Area or place: ${area}`,`Address or pin: ${location}`,...(r.km?[`Distance: ${r.km} km`]:[]),...(r.prio?['Priority delivery: yes']:[]),`Payment: ${payment}`,...(r.subtotal===null?[]:[`Ice subtotal: ${money(r.subtotal)}`]),...(r.fare===null?[]:[`Estimated delivery: ${money(r.fare)}`]),settings.launched?'Please confirm availability, total price and delivery time.':'Please let me know when Express delivery starts.'];
      const message=lines.join('\n');
-     if(direct){window.location.href='https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(message);return;}
+     if(direct){
+      const waUrl='https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(message);
+      feedback.replaceChildren(document.createTextNode('Opening WhatsApp… '),el('a',{href:waUrl,target:'_blank',rel:'noopener'},'Open WhatsApp chat ↗'));
+      window.open(waUrl,'_blank','noopener');
+      return;
+     }
      try{await navigator.clipboard.writeText(message);feedback.textContent='Copied. Paste this into your CoolerBox WhatsApp chat.';}catch{fallback.value=message;fallback.hidden=false;fallback.select();feedback.textContent='Copy the text below and paste it into your CoolerBox WhatsApp chat.';}
     });
     show();
