@@ -39,7 +39,12 @@
         <li><a class="site-nav-link" href="/contact">Contact</a></li>
         <li><a class="site-nav-link" href="/express">Express</a></li>
       </ul>
-      <a class="btn-header-order" href="/order">Order / Quote ↗</a>
+      <div class="header-actions">
+        <a class="btn-header-supplier active" href="/supplier">Supplier</a>
+        <a class="btn-header-order" href="/order">Order / Quote ↗</a>
+        <span class="admin-secret-trigger" id="admin-secret-trigger" aria-hidden="true"></span>
+        <a class="btn-header-admin" id="admin-login-tab" href="/admin" hidden>Admin Login ↗</a>
+      </div>
       <button class="mobile-menu-toggle" id="menu-btn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
     </div>
     <div class="mobile-drawer" id="mobile-drawer">
@@ -48,7 +53,9 @@
       <a class="active" href="/services">Business &amp; Events</a>
       <a href="/contact">Contact</a>
       <a href="/express">Express</a>
+      <a class="active" href="/supplier">Supplier</a>
       <a href="/order" style="color:var(--cb-cyan);font-weight:700">Order / Quote ↗</a>
+      <a id="mobile-admin-login-tab" href="/admin" hidden style="color:var(--cb-navy);font-weight:700">Admin Login ↗</a>
     </div>
   </header>
 
@@ -288,6 +295,20 @@
       });
     }
   </script>
+<script>
+(function(){
+  const t = document.getElementById('admin-secret-trigger');
+  const a = document.getElementById('admin-login-tab');
+  const m = document.getElementById('mobile-admin-login-tab');
+  if (t) {
+    t.addEventListener('dblclick', () => {
+      if (a) a.hidden = false;
+      if (m) m.hidden = false;
+      t.hidden = true;
+    });
+  }
+})();
+</script>
 </body>
 
 </html>
