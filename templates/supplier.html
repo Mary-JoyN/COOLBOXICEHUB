@@ -73,7 +73,7 @@
     <div style="max-width:780px;margin:0 auto">
       <div class="contact-form-panel">
         <h3>Business Partner / Supplier Application Form</h3>
-        <p class="sub">Applications are sent directly to <strong>sebiue@coolerboxicehub.com</strong> and saved for review. Submitting an application does not automatically approve a supply agreement or promise freezer equipment.</p>
+        <p class="sub">Applications are sent directly to <strong>sebiu@coolerboxicehub.com</strong> and saved for review. Submitting an application does not automatically approve a supply agreement or promise freezer equipment.</p>
 
         <form id="supplier-app-form">
           <div class="form-group-row">
@@ -285,7 +285,7 @@
           supStatus.className = 'contact-status-box error';
           supStatus.style.display = 'block';
           const mailBody = `Outlet: ${payload.outletName} (${payload.outletType})\nLocation: ${payload.location}\nContact: ${payload.contactName} (${payload.phone})\nProducts: ${payload.products.join(', ')}\nWeekly Volume: ${payload.weeklyVolume}\nArrangement: ${payload.arrangement}\n\n${payload.notes}`;
-          supStatus.innerHTML = `⚠️ ${err.message || 'Could not submit right now.'} Your details are preserved — you can retry or <a href="mailto:sebiue@coolerboxicehub.com?subject=${encodeURIComponent('Business Partner Application — ' + payload.outletName)}&body=${encodeURIComponent(mailBody)}" style="color:#00a5ef;font-weight:bold">Email Application to sebiue@coolerboxicehub.com ✉</a>.`;
+          supStatus.innerHTML = `⚠️ ${err.message || 'Could not submit right now.'} Your details are preserved — you can retry or <a href="mailto:sebiu@coolerboxicehub.com?subject=${encodeURIComponent('Business Partner Application — ' + payload.outletName)}&body=${encodeURIComponent(mailBody)}" style="color:#00a5ef;font-weight:bold">Email Application to sebiu@coolerboxicehub.com ✉</a>.`;
           supStatus.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } finally {
           supSending = false;
